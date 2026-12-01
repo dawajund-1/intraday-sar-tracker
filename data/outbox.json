@@ -707,11 +707,11 @@
     "id": "SUMMARY-SESSION:2026-11-30",
     "title": "Daily summary - Mon 30 Nov session",
     "message": "No trades at close | Net P/L $0 | Purified $0 | Balance $29.9403 (SAR 112.28) | Open: AMD @ $413.27",
-    "status": "sending",
+    "status": "sent",
     "attempts": 1,
     "created_utc": "2026-12-01T10:10:42Z",
     "claimed_utc": "2026-12-01T10:10:48Z",
-    "sent_utc": null,
+    "sent_utc": "2026-12-01T10:10:52Z",
     "last_error": null
   }
 ]
