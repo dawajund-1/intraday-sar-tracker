@@ -751,11 +751,11 @@
     "id": "SUMMARY-SESSION:2026-12-02",
     "title": "Daily summary - Wed 2 Dec session",
     "message": "No trades at close | Net P/L $0 | Purified $0 | Balance $33.2284 (SAR 124.61) | Open: AAPL @ $351.19",
-    "status": "sending",
+    "status": "sent",
     "attempts": 1,
     "created_utc": "2026-12-02T21:15:51Z",
     "claimed_utc": "2026-12-02T21:15:52Z",
-    "sent_utc": null,
+    "sent_utc": "2026-12-02T21:15:54Z",
     "last_error": null
   }
 ]
