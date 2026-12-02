@@ -1,24 +1,24 @@
 {
   "ticker_state": {
-    "AAPL": "FLAT",
+    "AAPL": "LONG",
     "MSFT": "FLAT",
     "NVDA": "FLAT",
     "TSLA": "FLAT",
     "AMZN": "FLAT",
     "GOOGL": "FLAT",
     "META": "FLAT",
-    "AMD": "LONG"
+    "AMD": "FLAT"
   },
   "open_position": {
-    "ticker": "AMD",
-    "entry_price": 413.27,
-    "entry_time": "2026-11-24T23:47:57Z",
-    "shares": 0.072447
+    "ticker": "AAPL",
+    "entry_price": 351.19,
+    "entry_time": "2026-12-02T16:55:52Z",
+    "shares": 0.094617
   },
   "portfolio": {
-    "balance_usd": 29.9403,
-    "realized_pl_usd": 4.7456,
-    "purified_total_usd": 1.472
+    "balance_usd": 33.2284,
+    "realized_pl_usd": 8.3991,
+    "purified_total_usd": 1.8374
   },
   "warning_state": {
     "AAPL": "NONE",
@@ -31,11 +31,15 @@
     "AMD": "NONE"
   },
   "bar_guard": {
-    "bar_id": "2026-11-30",
+    "bar_id": "2026-12-01",
     "decided": true,
-    "exit_done": false,
-    "entry_done": false,
-    "closed": [],
-    "opened": []
+    "exit_done": true,
+    "entry_done": true,
+    "closed": [
+      "AMD"
+    ],
+    "opened": [
+      "AAPL"
+    ]
   }
 }
