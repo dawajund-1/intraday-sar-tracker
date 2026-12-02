@@ -718,10 +718,10 @@
     "id": "SELL:AMD:2026-12-01",
     "title": "SELL signal: AMD",
     "message": "Not in the pre-close alert - happened at the close. Exit @ $463.7 | P/L $3.6535 | Purified $0.3654 | Balance $33.2284",
-    "status": "pending",
-    "attempts": 0,
+    "status": "sending",
+    "attempts": 1,
     "created_utc": "2026-12-02T16:55:53Z",
-    "claimed_utc": null,
+    "claimed_utc": "2026-12-02T16:55:56Z",
     "sent_utc": null,
     "last_error": null
   },
@@ -729,10 +729,10 @@
     "id": "BUY:AAPL:2026-12-01",
     "title": "BUY signal: AAPL",
     "message": "Not in the pre-close alert - happened at the close. Entry @ $351.19 | Balance $33.2284",
-    "status": "pending",
-    "attempts": 0,
+    "status": "sending",
+    "attempts": 1,
     "created_utc": "2026-12-02T16:55:53Z",
-    "claimed_utc": null,
+    "claimed_utc": "2026-12-02T16:55:56Z",
     "sent_utc": null,
     "last_error": null
   }
