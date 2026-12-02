@@ -740,10 +740,10 @@
     "id": "SUMMARY-SESSION:2026-12-01",
     "title": "Daily summary - Tue 1 Dec session",
     "message": "Trades at close: SELL AMD @ $463.7 (P/L $3.65), BUY AAPL @ $351.19 | Net P/L $3.65 | Purified $0.37 | Balance $33.2284 (SAR 124.61) | Open: AAPL @ $351.19",
-    "status": "pending",
-    "attempts": 0,
+    "status": "sending",
+    "attempts": 1,
     "created_utc": "2026-12-02T17:00:18Z",
-    "claimed_utc": null,
+    "claimed_utc": "2026-12-02T17:00:20Z",
     "sent_utc": null,
     "last_error": null
   }
