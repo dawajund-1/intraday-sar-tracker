@@ -757,5 +757,16 @@
     "claimed_utc": "2026-12-02T21:15:52Z",
     "sent_utc": "2026-12-02T21:15:54Z",
     "last_error": null
+  },
+  {
+    "id": "SUMMARY-SESSION:2026-12-03",
+    "title": "Daily summary - Thu 3 Dec session",
+    "message": "No trades at close | Net P/L $0 | Purified $0 | Balance $33.2284 (SAR 124.61) | Open: AAPL @ $351.19",
+    "status": "pending",
+    "attempts": 0,
+    "created_utc": "2026-12-03T21:10:18Z",
+    "claimed_utc": null,
+    "sent_utc": null,
+    "last_error": null
   }
 ]
