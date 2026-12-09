@@ -801,5 +801,27 @@
     "claimed_utc": "2026-12-09T01:13:04Z",
     "sent_utc": "2026-12-09T01:13:06Z",
     "last_error": null
+  },
+  {
+    "id": "SELL:AAPL:2026-12-08",
+    "title": "SELL signal: AAPL",
+    "message": "Not in the pre-close alert - happened at the close. Exit @ $354.05 | P/L $0.2706 | Purified $0.0271 | Balance $33.4719",
+    "status": "pending",
+    "attempts": 0,
+    "created_utc": "2026-12-09T05:59:19Z",
+    "claimed_utc": null,
+    "sent_utc": null,
+    "last_error": null
+  },
+  {
+    "id": "BUY:NVDA:2026-12-08",
+    "title": "BUY signal: NVDA",
+    "message": "Not in the pre-close alert - happened at the close. Entry @ $129.86 | Balance $33.4719",
+    "status": "pending",
+    "attempts": 0,
+    "created_utc": "2026-12-09T05:59:19Z",
+    "claimed_utc": null,
+    "sent_utc": null,
+    "last_error": null
   }
 ]
