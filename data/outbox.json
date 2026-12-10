@@ -828,11 +828,11 @@
     "id": "SUMMARY-SESSION:2026-12-09",
     "title": "Daily summary - Wed 9 Dec session",
     "message": "No trades at close | Net P/L $0 | Purified $0 | Balance $33.4719 (SAR 125.52) | Open: NVDA @ $129.86",
-    "status": "sending",
+    "status": "sent",
     "attempts": 1,
     "created_utc": "2026-12-10T09:57:24Z",
     "claimed_utc": "2026-12-10T09:57:25Z",
-    "sent_utc": null,
+    "sent_utc": "2026-12-10T09:57:28Z",
     "last_error": null
   }
 ]
