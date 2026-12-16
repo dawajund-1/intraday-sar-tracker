@@ -878,5 +878,16 @@
     "claimed_utc": "2026-12-15T21:15:52Z",
     "sent_utc": "2026-12-15T21:15:54Z",
     "last_error": null
+  },
+  {
+    "id": "SUMMARY-SESSION:2026-12-16",
+    "title": "Daily summary - Wed 16 Dec session",
+    "message": "No trades at close | Net P/L $0 | Purified $0 | Balance $33.4719 (SAR 125.52) | Open: NVDA @ $129.86",
+    "status": "pending",
+    "attempts": 0,
+    "created_utc": "2026-12-16T22:31:39Z",
+    "claimed_utc": null,
+    "sent_utc": null,
+    "last_error": null
   }
 ]
