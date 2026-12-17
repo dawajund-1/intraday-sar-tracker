@@ -894,11 +894,11 @@
     "id": "PRECLOSE:SELL:NVDA:2026-12-17",
     "title": "SELL signal: NVDA",
     "message": "Sell before the close at 00:00 Riyadh time. Price now $138.19, RSI 90.1 (sell level 70). Expected at today's close - confirmed in the summary after the close.",
-    "status": "sending",
+    "status": "sent",
     "attempts": 1,
     "created_utc": "2026-12-17T20:28:18Z",
     "claimed_utc": "2026-12-17T20:28:20Z",
-    "sent_utc": null,
+    "sent_utc": "2026-12-17T20:28:21Z",
     "last_error": null
   }
 ]
