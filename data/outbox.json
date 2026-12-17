@@ -900,5 +900,16 @@
     "claimed_utc": "2026-12-17T20:28:20Z",
     "sent_utc": "2026-12-17T20:28:21Z",
     "last_error": null
+  },
+  {
+    "id": "SUMMARY-SESSION:2026-12-17",
+    "title": "Daily summary - Thu 17 Dec session",
+    "message": "Trades at close: SELL NVDA @ $137.77 (P/L $2.04) | Net P/L $2.04 | Purified $0.2 | Balance $35.3068 (SAR 132.4) | Open: none",
+    "status": "pending",
+    "attempts": 0,
+    "created_utc": "2026-12-17T21:15:33Z",
+    "claimed_utc": null,
+    "sent_utc": null,
+    "last_error": null
   }
 ]
