@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-17T21:15:11Z",
+  "generated_at_utc": "2026-12-18T00:53:26Z",
   "tickers": [
     {
       "ticker": "AAPL",
@@ -30,8 +30,8 @@
       "rsi": 89.87,
       "ema9": null,
       "ema21": null,
-      "trend": "LONG",
-      "signal": "SELL",
+      "trend": "FLAT",
+      "signal": "NONE",
       "early_warning": "NONE"
     },
     {
