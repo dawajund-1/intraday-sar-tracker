@@ -927,11 +927,11 @@
     "id": "SUMMARY-SESSION:2026-12-21",
     "title": "Daily summary - Mon 21 Dec session",
     "message": "No trades at close | Net P/L $0 | Purified $0 | Balance $35.3068 (SAR 132.4) | Open: none",
-    "status": "sending",
+    "status": "sent",
     "attempts": 1,
     "created_utc": "2026-12-21T22:26:43Z",
     "claimed_utc": "2026-12-21T22:26:44Z",
-    "sent_utc": null,
+    "sent_utc": "2026-12-21T22:26:45Z",
     "last_error": null
   }
 ]
