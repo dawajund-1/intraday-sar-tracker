@@ -949,10 +949,10 @@
     "id": "SUMMARY-SESSION:2026-12-22",
     "title": "Daily summary - Tue 22 Dec session",
     "message": "Trades at close: BUY AMD @ $475.64 | Net P/L $0 | Purified $0 | Balance $35.3068 (SAR 132.4) | Open: AMD @ $475.64",
-    "status": "pending",
-    "attempts": 0,
+    "status": "sending",
+    "attempts": 1,
     "created_utc": "2026-12-22T21:15:55Z",
-    "claimed_utc": null,
+    "claimed_utc": "2026-12-22T21:15:56Z",
     "sent_utc": null,
     "last_error": null
   }
