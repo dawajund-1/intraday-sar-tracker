@@ -26,13 +26,11 @@
     "AMD": "NONE"
   },
   "bar_guard": {
-    "bar_id": "2026-12-21",
+    "bar_id": "2026-12-23",
     "decided": true,
-    "exit_done": true,
+    "exit_done": false,
     "entry_done": false,
-    "closed": [
-      "AMD"
-    ],
+    "closed": [],
     "opened": []
   }
 }
