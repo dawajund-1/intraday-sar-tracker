@@ -971,11 +971,11 @@
     "id": "PRECLOSE:BUY:AMD:2026-12-23",
     "title": "BUY signal: AMD",
     "message": "Buy before the close at 00:00 Riyadh time. Price now $481.09, RSI 27.7 (buy level 30). Expected at today's close - confirmed in the summary after the close.",
-    "status": "sending",
+    "status": "sent",
     "attempts": 1,
     "created_utc": "2026-12-23T20:29:05Z",
     "claimed_utc": "2026-12-23T20:29:06Z",
-    "sent_utc": null,
+    "sent_utc": "2026-12-23T20:29:08Z",
     "last_error": null
   }
 ]
