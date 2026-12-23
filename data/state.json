@@ -7,18 +7,13 @@
     "AMZN": "FLAT",
     "GOOGL": "FLAT",
     "META": "FLAT",
-    "AMD": "LONG"
+    "AMD": "FLAT"
   },
-  "open_position": {
-    "ticker": "AMD",
-    "entry_price": 475.64,
-    "entry_time": "2026-12-22T21:15:21Z",
-    "shares": 0.07423
-  },
+  "open_position": null,
   "portfolio": {
-    "balance_usd": 35.3068,
-    "realized_pl_usd": 10.7085,
-    "purified_total_usd": 2.0684
+    "balance_usd": 37.2642,
+    "realized_pl_usd": 12.8834,
+    "purified_total_usd": 2.2859
   },
   "warning_state": {
     "AAPL": "NONE",
@@ -31,13 +26,13 @@
     "AMD": "NONE"
   },
   "bar_guard": {
-    "bar_id": "2026-12-22",
+    "bar_id": "2026-12-21",
     "decided": true,
-    "exit_done": false,
-    "entry_done": true,
-    "closed": [],
-    "opened": [
+    "exit_done": true,
+    "entry_done": false,
+    "closed": [
       "AMD"
-    ]
+    ],
+    "opened": []
   }
 }
