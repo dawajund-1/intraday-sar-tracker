@@ -982,11 +982,11 @@
     "id": "SUMMARY-SESSION:2026-12-23",
     "title": "Daily summary - Wed 23 Dec session",
     "message": "No trades at close | Did NOT happen at close (cancel if you acted): BUY AMD | Net P/L $0 | Purified $0 | Balance $37.2642 (SAR 139.74) | Open: none",
-    "status": "sending",
+    "status": "sent",
     "attempts": 1,
     "created_utc": "2026-12-23T21:16:08Z",
     "claimed_utc": "2026-12-23T21:16:09Z",
-    "sent_utc": null,
+    "sent_utc": "2026-12-23T21:16:11Z",
     "last_error": null
   }
 ]
