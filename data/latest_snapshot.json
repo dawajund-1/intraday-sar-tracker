@@ -1,11 +1,11 @@
 {
-  "generated_at_utc": "2026-12-24T01:40:02Z",
+  "generated_at_utc": "2026-12-23T21:15:40Z",
   "tickers": [
     {
       "ticker": "AAPL",
       "strategy": "rsi_revert",
-      "price": 341.54,
-      "rsi": 84.46,
+      "price": 342.43,
+      "rsi": 92.92,
       "ema9": null,
       "ema21": null,
       "trend": "FLAT",
@@ -15,8 +15,8 @@
     {
       "ticker": "MSFT",
       "strategy": "rsi_revert",
-      "price": 458.91,
-      "rsi": 94.77,
+      "price": 460.21,
+      "rsi": 95.41,
       "ema9": null,
       "ema21": null,
       "trend": "FLAT",
@@ -26,8 +26,8 @@
     {
       "ticker": "NVDA",
       "strategy": "rsi_revert",
-      "price": 134.93,
-      "rsi": 31.2,
+      "price": 140.81,
+      "rsi": 77.95,
       "ema9": null,
       "ema21": null,
       "trend": "FLAT",
@@ -37,8 +37,8 @@
     {
       "ticker": "TSLA",
       "strategy": "rsi_revert",
-      "price": 392.16,
-      "rsi": 85.91,
+      "price": 394.02,
+      "rsi": 88.58,
       "ema9": null,
       "ema21": null,
       "trend": "FLAT",
@@ -48,8 +48,8 @@
     {
       "ticker": "AMZN",
       "strategy": "rsi_revert",
-      "price": 272.83,
-      "rsi": 98.25,
+      "price": 273.24,
+      "rsi": 98.33,
       "ema9": null,
       "ema21": null,
       "trend": "FLAT",
@@ -59,8 +59,8 @@
     {
       "ticker": "GOOGL",
       "strategy": "rsi_revert",
-      "price": 289.92,
-      "rsi": 93.11,
+      "price": 289.42,
+      "rsi": 86.83,
       "ema9": null,
       "ema21": null,
       "trend": "FLAT",
@@ -70,8 +70,8 @@
     {
       "ticker": "META",
       "strategy": "rsi_revert",
-      "price": 732.04,
-      "rsi": 97.67,
+      "price": 730.22,
+      "rsi": 97.46,
       "ema9": null,
       "ema21": null,
       "trend": "FLAT",
@@ -81,26 +81,26 @@
     {
       "ticker": "AMD",
       "strategy": "rsi_revert",
-      "price": 475.64,
-      "rsi": 24.32,
+      "price": 487.62,
+      "rsi": 33.31,
       "ema9": null,
       "ema21": null,
-      "trend": "FLAT",
-      "signal": "BUY",
+      "trend": "LONG",
+      "signal": "NONE",
       "early_warning": "NONE"
     }
   ],
   "open_position": {
     "ticker": "AMD",
     "entry_price": 475.64,
-    "entry_time": "2026-12-24T01:40:01Z",
-    "shares": 0.078345
+    "entry_time": "2026-12-22T21:15:21Z",
+    "shares": 0.07423
   },
   "portfolio": {
-    "balance_usd": 37.2642,
-    "balance_sar": 139.74,
-    "realized_pl_usd": 12.8834,
-    "purified_total_usd": 2.2859
+    "balance_usd": 35.3068,
+    "balance_sar": 132.4,
+    "realized_pl_usd": 10.7085,
+    "purified_total_usd": 2.0684
   },
   "config": {
     "watchlist": [
@@ -119,14 +119,12 @@
     "pl_provisional": false,
     "provisional_reason": "Reconciled 2026-10-13: the four duplicate fills on session bar 2026-09-04 were voided and every later trade re-sized from the last good state (append-only VOID/ADJUST rows in data/paper_trades.csv; see RECONCILIATION-2026-09-21.md). Headline figures are final.",
     "bar_guard": {
-      "bar_id": "2026-12-22",
+      "bar_id": "2026-12-23",
       "decided": true,
       "exit_done": false,
-      "entry_done": true,
+      "entry_done": false,
       "closed": [],
-      "opened": [
-        "AMD"
-      ]
+      "opened": []
     },
     "outbox_pending": 0,
     "outbox_needs_review": 0
