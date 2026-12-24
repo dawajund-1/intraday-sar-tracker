@@ -21,13 +21,13 @@
     "purified_total_usd": 2.0684
   },
   "warning_state": {
-    "META": "NONE",
     "AAPL": "NONE",
     "MSFT": "NONE",
     "NVDA": "NONE",
     "TSLA": "NONE",
     "AMZN": "NONE",
     "GOOGL": "NONE",
+    "META": "NONE",
     "AMD": "NONE"
   },
   "bar_guard": {

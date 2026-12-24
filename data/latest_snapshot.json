@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T05:04:20Z",
+  "generated_at_utc": "2026-12-24T05:06:45Z",
   "tickers": [
     {
       "ticker": "AAPL",
@@ -70,8 +70,8 @@
     {
       "ticker": "META",
       "strategy": "rsi_revert",
-      "price": 732.04,
-      "rsi": 97.67,
+      "price": 730.22,
+      "rsi": 83.84,
       "ema9": null,
       "ema21": null,
       "trend": "FLAT",
