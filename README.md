@@ -1,5 +1,8 @@
 # Intraday Signal Tracker (cloud version)
 
+> **Status: practice only. Retired from real money on 24 December 2026.** The reasons are in
+> [RETIRED.md](RETIRED.md).
+
 Same tool as the PC version, but runs on GitHub Actions instead of your PC, so it keeps
 checking signals and pushing alerts even when your computer is off.
 

@@ -215,6 +215,36 @@ function Notify-User {
     throw "Notify-User is removed. Queue via Add-OutboxEvent and deliver with Invoke-OutboxDrain (see scripts/OutboxLib.ps1)."
 }
 
+function Get-SnapshotPrices {
+    # Latest known price per stock, from the dashboard snapshot.
+    $h = @{}; $p = Join-Path $DataDir "latest_snapshot.json"
+    if (Test-Path $p) { foreach ($t in @((Get-Content $p -Raw | ConvertFrom-Json).tickers)) { if ($t.price) { $h[$t.ticker] = [double]$t.price } } }
+    return $h
+}
+
+function Get-TrueValue {
+    # What the account is really worth: closed trades PLUS the gain or loss on the
+    # shares it still holds. The balance alone hid a 37.6% fall on 20 Nov 2026
+    # (it said 1,003 SAR while the account was worth 629).
+    # Returns @{ Sar; Text; Holding }; Sar is $null when the held stock has no price.
+    param($State, $Cfg, [hashtable]$Prices)
+    $en   = [Globalization.CultureInfo]::InvariantCulture
+    $usd  = [double]$State.portfolio.balance_usd
+    $pos  = $State.open_position
+    $hold = "holding nothing"
+    if ($pos) {
+        if (-not $Prices[$pos.ticker]) {
+            return @{ Sar = $null; Text = "TRUE VALUE not available (no price for $($pos.ticker))"; Holding = "holding $($pos.ticker)" }
+        }
+        $gain = $Prices[$pos.ticker] / [double]$pos.entry_price - 1
+        $usd += [double]$pos.shares * ($Prices[$pos.ticker] - [double]$pos.entry_price)
+        $hold = "holding $($pos.ticker), $(($gain * 100).ToString('+0.0;-0.0;0.0', $en))% since bought"
+    }
+    $sar = [math]::Round($usd * [double]$Cfg.sar_per_usd, 2)
+    return @{ Sar = $sar; Holding = $hold
+              Text = "TRUE VALUE SAR $($sar.ToString('N2', $en)) (started with $(([double]$Cfg.starting_capital_sar).ToString('N0', $en)))" }
+}
+
 function Append-Csv {
     param([string]$Path, [pscustomobject]$Row)
     $exists = Test-Path $Path

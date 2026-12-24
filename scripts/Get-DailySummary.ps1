@@ -80,10 +80,14 @@ if ($state.data_wait -and $state.data_wait.session -eq $session) {
     $tradesText = "NO DECISION YET: $($state.data_wait.reason). It will try again automatically"
     $missed = @()
 }
-$missedText = if ($missed.Count) { " | Did NOT happen at close (cancel if you acted): " + ($missed -join ", ") } else { "" }
+$missedText = if ($missed.Count) { " | Alerted but did NOT happen at close: " + ($missed -join ", ") } else { "" }
+
+# Worth now, not only closed trades. While prices are incomplete it uses the last good one.
+$true_ = Get-TrueValue -State $state -Cfg $cfg -Prices (Get-SnapshotPrices)
+$stale = if ($state.data_wait -and $state.open_position) { " at the last known price" } else { "" }
 
 Add-OutboxEvent -Id $summaryId -Title "Daily summary - $sessionLabel session" `
-    -Message "$tradesText$missedText | Net P/L `$$([math]::Round($netPl,2)) | Purified `$$([math]::Round($netPurified,2)) | Balance `$$balanceUsd (SAR $balanceSar) | Open: $openPos" | Out-Null
+    -Message "PRACTICE ONLY | $($true_.Text)$stale | $tradesText$missedText | $($true_.Holding) | Net P/L `$$([math]::Round($netPl,2)) | Purified `$$([math]::Round($netPurified,2)) | Closed trades only: SAR $balanceSar" | Out-Null
 
 if (Publish-DataCommit "Daily summary $session") { Invoke-OutboxDrain -Cfg $cfg }
 else { Write-Warning "Data commit did not land; leaving the summary undelivered on purpose." }

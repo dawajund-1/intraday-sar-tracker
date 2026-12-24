@@ -455,6 +455,25 @@ Assert-True ((@(Read-Outbox)[1].message) -like '*sold NVDA, bought AMD at that d
 Assert-Equal '2026-12-22' (Get-LastDecidedDay -State ([pscustomobject]@{ bar_guard = [pscustomobject]@{ bar_id = '2026-12-22'; decided = $true } })) "last decided day is read from the marker"
 Assert-Equal '' (Get-LastDecidedDay -State ([pscustomobject]@{ bar_guard = $null })) "a new state has none"
 
+Write-Host "`n=== The daily message shows what the account is really worth ==="
+& {
+    . (Join-Path $PSScriptRoot "TrackerLib.ps1")
+    $DataDir = $TestRoot
+    $cfg = [pscustomobject]@{ sar_per_usd = 3.75; starting_capital_sar = 1000 }
+    $pos = { param($t, $sh, $e) [pscustomobject]@{ ticker = $t; shares = $sh; entry_price = $e } }
+    $st  = { param($b, $p) [pscustomobject]@{ portfolio = [pscustomobject]@{ balance_usd = $b }; open_position = $p } }
+    $v = Get-TrueValue -Cfg $cfg -Prices @{ NVDA = 125.53 } -State (& $st 267.5349 (& $pos NVDA 1.336806 200.13))
+    Assert-Equal 629.28 $v.Sar "20 Nov 2026: the true value was 629 SAR, not the 1,003 shown"
+    Assert-Equal "TRUE VALUE SAR 629.28 (started with 1,000)" $v.Text "in plain words"
+    Assert-Equal "holding NVDA, -37.3% since bought" $v.Holding "with the fall on the held stock"
+    $v = Get-TrueValue -Cfg $cfg -Prices @{ AMD = 487.62 } -State (& $st 260.1885 (& $pos AMD 0.547028 475.64))
+    Assert-Equal 1000.28 $v.Sar "23 Dec 2026: 975.71 of closed trades plus the open AMD gain"
+    $v = Get-TrueValue -Cfg $cfg -Prices @{} -State (& $st 260.1885 $null)
+    Assert-Equal 975.71 $v.Sar "holding nothing: the same as the balance"
+    $v = Get-TrueValue -Cfg $cfg -Prices @{ NVDA = 1 } -State (& $st 260.1885 (& $pos AMD 1 475.64))
+    Assert-True ($null -eq $v.Sar -and $v.Text -like "*not available*") "no price for the held stock: says so, never guesses"
+}
+
 Remove-Item $TestRoot -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host "`n------------------------------------------"

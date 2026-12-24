@@ -249,8 +249,8 @@ else {
         # only a trade the pre-close alert did NOT predict is pushed now.
         if (-not ($preEnabled -and (Test-OutboxHas "PRECLOSE:SELL:$($held.ticker):${sessionBarId}"))) {
         $note = if ($preEnabled) { "Not in the pre-close alert - happened at the close. " } else { "" }
-        Add-OutboxEvent -Id "SELL:$($held.ticker):${sessionBarId}" -Title "SELL signal: $($held.ticker)" `
-            -Message "${note}Exit @ `$$([math]::Round($exitPrice,2)) | P/L `$$pl | Purified `$$purification | Balance `$$newBalance" | Out-Null
+        Add-OutboxEvent -Id "SELL:$($held.ticker):${sessionBarId}" -Title "PRACTICE SELL signal: $($held.ticker)" `
+            -Message "PRACTICE ONLY, not for real money. ${note}Exit @ `$$([math]::Round($exitPrice,2)) | P/L `$$pl | Purified `$$purification | Balance `$$newBalance" | Out-Null
         }
         }
     }
@@ -288,8 +288,8 @@ else {
 
             if (-not ($preEnabled -and (Test-OutboxHas "PRECLOSE:BUY:$($buySignal.ticker):${sessionBarId}"))) {
             $note = if ($preEnabled) { "Not in the pre-close alert - happened at the close. " } else { "" }
-            Add-OutboxEvent -Id "BUY:$($buySignal.ticker):${sessionBarId}" -Title "BUY signal: $($buySignal.ticker)" `
-                -Message "${note}Entry @ `$$([math]::Round($buySignal.price,2)) | Balance `$$balance" | Out-Null
+            Add-OutboxEvent -Id "BUY:$($buySignal.ticker):${sessionBarId}" -Title "PRACTICE BUY signal: $($buySignal.ticker)" `
+                -Message "PRACTICE ONLY, not for real money. ${note}Entry @ `$$([math]::Round($buySignal.price,2)) | Balance `$$balance" | Out-Null
             }
         }
     }

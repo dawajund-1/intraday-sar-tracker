@@ -22,6 +22,8 @@ secrets, no tokens and no notification topics.
 
 ## The single most important fact
 
+**Since 24 Dec 2026 the strategy is retired from real money in both trackers (`RETIRED.md`).**
+
 **Project B's strategy failed its pre-registered holdout test.** Out of sample on
 2022–2026 it reached only the 90.2nd percentile against matched random entry —
 p = 0.098 raw, **0.588 after Holm correction** across 9 pre-declared tests.

@@ -116,15 +116,15 @@ function Invoke-PreClosePreview {
     $queued = $false
     if ($d.Sell) {
         $t = $d.Sell
-        $queued = (Add-OutboxEvent -Id "PRECLOSE:SELL:${t}:${todayId}" -Title "SELL signal: $t" `
-            -Message ("Sell before the close at $closeRiyadh Riyadh time. Price now `$$([math]::Round($px[$t],2)), " +
+        $queued = (Add-OutboxEvent -Id "PRECLOSE:SELL:${t}:${todayId}" -Title "PRACTICE SELL signal: $t" `
+            -Message ("PRACTICE ONLY, not for real money. Sell before the close at $closeRiyadh Riyadh time. Price now `$$([math]::Round($px[$t],2)), " +
                       "RSI $([math]::Round($rsi[$t],1)) (sell level $($live.rsi_exit_above)). " +
                       "Expected at today's close - confirmed in the summary after the close.")) -or $queued
     }
     if ($d.Buy) {
         $t = $d.Buy
-        $queued = (Add-OutboxEvent -Id "PRECLOSE:BUY:${t}:${todayId}" -Title "BUY signal: $t" `
-            -Message ("Buy before the close at $closeRiyadh Riyadh time. Price now `$$([math]::Round($px[$t],2)), " +
+        $queued = (Add-OutboxEvent -Id "PRECLOSE:BUY:${t}:${todayId}" -Title "PRACTICE BUY signal: $t" `
+            -Message ("PRACTICE ONLY, not for real money. Buy before the close at $closeRiyadh Riyadh time. Price now `$$([math]::Round($px[$t],2)), " +
                       "RSI $([math]::Round($rsi[$t],1)) (buy level $($live.rsi_buy_below)). " +
                       "Expected at today's close - confirmed in the summary after the close.")) -or $queued
     }
