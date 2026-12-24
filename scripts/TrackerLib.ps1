@@ -37,8 +37,16 @@ function Save-State($state) {
 }
 
 function Get-HourlyBars {
-    param([string]$Ticker, [string]$Interval, [string]$Range)
-    $uri = "https://query1.finance.yahoo.com/v8/finance/chart/$Ticker`?interval=$Interval&range=$Range"
+    # Days listed without a close are left out here; Get-WatchlistBars (BarsLib.ps1)
+    # notices the gap. A second try asks the source's other server.
+    param([string]$Ticker, [string]$Interval, [string]$Range, [int]$Attempt = 1)
+    # Test seam for dry runs only (never set in Actions): read bars from files.
+    if ($env:TRACKER_FAKE_BARS) {
+        return @(Get-Content (Join-Path $env:TRACKER_FAKE_BARS "$Ticker.json") -Raw | ConvertFrom-Json |
+            ForEach-Object { [pscustomobject]@{ time = [datetime]::Parse($_.time).ToUniversalTime(); close = [double]$_.close } })
+    }
+    $server = if ($Attempt % 2) { "query1" } else { "query2" }
+    $uri = "https://$server.finance.yahoo.com/v8/finance/chart/$Ticker`?interval=$Interval&range=$Range"
     $resp = Invoke-RestMethod -Uri $uri -Headers @{"User-Agent" = "Mozilla/5.0"} -TimeoutSec 20
     $result = $resp.chart.result[0]
     $closes = $result.indicators.quote[0].close

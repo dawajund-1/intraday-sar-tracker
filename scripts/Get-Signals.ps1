@@ -4,6 +4,7 @@
 
 . (Join-Path $PSScriptRoot "TrackerLib.ps1")
 . (Join-Path $PSScriptRoot "OutboxLib.ps1")
+. (Join-Path $PSScriptRoot "BarsLib.ps1")
 
 $cfg   = Read-Config
 $state = Read-State
@@ -57,15 +58,26 @@ if ($strategy -eq "rsi_revert" -and $closeTz -and $preEnabled -and
 
 $signalsThisRun = @()
 $tickerSnapshots = @()
-$barIds = @()
+
+# All prices first, then the decision: a missing day is noticed, asked for again,
+# and if it stays missing nothing is decided this run (see BarsLib.ps1).
+$watch = Get-WatchlistBars -Tickers @($cfg.watchlist) -Interval $barIntvl -Range $barRange `
+            -LastDecided (Get-LastDecidedDay -State $state) -Trim {
+                param($b)
+                Remove-PartialBar -Bars $b -Interval $barIntvl -MarketCloseUtc $closeUtc `
+                    -MarketTimeZone $closeTz -MarketCloseLocal $closeLoc -SettleMinutes $settle }
+if ($barIntvl -eq "1d" -and $watch.Newest) { Save-OwnCloses -Watch $watch -Tickers @($cfg.watchlist) }
 
 foreach ($ticker in $cfg.watchlist) {
     try {
-        $bars = Get-HourlyBars -Ticker $ticker -Interval $barIntvl -Range $barRange
-        $bars = Remove-PartialBar -Bars $bars -Interval $barIntvl -MarketCloseUtc $closeUtc `
-                    -MarketTimeZone $closeTz -MarketCloseLocal $closeLoc -SettleMinutes $settle
+        $bars = @($watch.Series[$ticker] | Where-Object { $_ })
+        if ($watch.Missing.ContainsKey($ticker) -or -not $bars.Count) {
+            # An RSI across a gap is wrong: log nothing, keep the last good row.
+            Write-Warning "$ticker : prices incomplete, not used this run"
+            $tickerSnapshots += @(Get-PreviousRow -Ticker $ticker)
+            continue
+        }
         $tickerBarId = Get-BarId -Bars $bars
-        if ($tickerBarId) { $barIds += $tickerBarId }
 
         $minBars = if ($strategy -eq "rsi_revert") { [int]$live.rsi_period + 2 } else { $cfg.ema_slow + 1 }
         if ($bars.Count -lt $minBars) {
@@ -174,10 +186,19 @@ $portfolioPath = Join-Path $DataDir "portfolio_history.csv"
 # manual re-runs all collapse to "nothing to do" with no calendar logic at all -
 # on a non-session day Yahoo serves no new bar, so the bar id stays stale and
 # the cycle is already spent.
-$sessionBarId = if ($barIds.Count -gt 0) { ($barIds | Sort-Object -Descending | Select-Object -First 1) } else { $null }
-$guard = Get-BarGuard -State $state -BarId $sessionBarId
+$sessionBarId = $watch.Newest
+# While prices are incomplete the marker is not touched, so a later run can still
+# make this day's decision.
+$guard = if ($watch.Waiting) { $state.bar_guard } else { Get-BarGuard -State $state -BarId $sessionBarId }
 
-if (-not $sessionBarId) {
+if ($watch.Waiting) {
+    $waitDay = if ($sessionBarId) { $sessionBarId } else {
+        (Get-SessionDateOf -Utc $now.ToUniversalTime() -TimeZoneId $closeTz -CloseLocal $closeLoc).ToString("yyyy-MM-dd") }
+    Write-Warning "NO DECISION for ${waitDay}: $($watch.Reason). A later run will try again."
+    # Read by the daily summary, so the owner is told.
+    $state | Add-Member -NotePropertyName data_wait -Force -NotePropertyValue ([pscustomobject]@{ session = $waitDay; reason = $watch.Reason })
+}
+elseif (-not $sessionBarId) {
     Write-Warning "No closed bar available this run; no trading decisions will be made."
 }
 elseif (Test-BarDecided -Guard $guard) {
@@ -274,6 +295,8 @@ else {
     }
 
     Complete-BarDecision -Guard $guard
+    Add-LateDecisionNotice -State $state -Guard $guard
+    $state | Add-Member -NotePropertyName data_wait -NotePropertyValue $null -Force
 }
 
 # --- Reconcile strategy state with the portfolio --------------------------

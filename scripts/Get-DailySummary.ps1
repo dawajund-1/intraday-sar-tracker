@@ -75,6 +75,11 @@ $missed = @(@(Read-Outbox) | Where-Object { $_.id -like "PRECLOSE:*:*:$session" 
     if ($traded -notcontains "$($p[1]):$($p[2])") { "$($p[1]) $($p[2])" }
 })
 $tradesText = if ($tradeList.Count) { "Trades at close: " + ($tradeList -join ", ") } else { "No trades at close" }
+if ($state.data_wait -and $state.data_wait.session -eq $session) {
+    # Not decided yet: say so, instead of "no trades" or "did not happen".
+    $tradesText = "NO DECISION YET: $($state.data_wait.reason). It will try again automatically"
+    $missed = @()
+}
 $missedText = if ($missed.Count) { " | Did NOT happen at close (cancel if you acted): " + ($missed -join ", ") } else { "" }
 
 Add-OutboxEvent -Id $summaryId -Title "Daily summary - $sessionLabel session" `

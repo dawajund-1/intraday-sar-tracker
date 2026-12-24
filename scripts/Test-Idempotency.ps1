@@ -367,6 +367,94 @@ Assert-True (-not (Test-BarDecided -Guard $g2)) "a newer bar is still decided no
 $g3 = Get-BarGuard -State ([pscustomobject]@{ bar_guard = $null }) -BarId "2026-12-24"
 Assert-True (-not (Test-BarDecided -Guard $g3)) "a brand-new state still works"
 
+Write-Host "`n=== Missing days: notice, retry, and never decide on a gap ==="
+. (Join-Path $PSScriptRoot "BarsLib.ps1")
+function New-Bars([hashtable]$Days) { @($Days.Keys | Sort-Object | ForEach-Object { [pscustomobject]@{ time = [datetime]::SpecifyKind([datetime]"${_}T14:30:00", 'Utc'); close = [double]$Days[$_] } }) }
+$D = '2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-21','2026-12-22','2026-12-23'
+function New-Full([double]$Base, [string[]]$Skip = @()) { $h = @{}; $i = 0; foreach ($x in $D) { $i++; if ($x -notin $Skip) { $h[$x] = $Base + $i } }; New-Bars $h }
+$W = @('NVDA', 'AMD', 'META')
+function Get-Test($Fetch, $Last = '2026-12-22', $Trim = $null, $Interval = '1d') {
+    Get-WatchlistBars -Tickers $W -Interval $Interval -Range 1y -LastDecided $Last -WaitSeconds 0 -Fetch $Fetch -Trim $Trim 3>$null 6>$null }
+
+Reset-Harness
+$script:Calls = @()
+$r = Get-Test { param($t, $try) $script:Calls += "$t$try"; New-Full 100 }
+Assert-True (-not $r.Waiting -and $r.Missing.Count -eq 0) "complete prices: decide as normal"
+Assert-Equal 3 $script:Calls.Count "complete prices are asked for once per stock"
+Assert-Equal '2026-12-23' $r.Newest "the newest day is the one to decide"
+
+$r = Get-Test { param($t, $try) if ($t -ne 'META') { New-Full 100 '2026-12-22' } else { New-Full 100 } }
+Assert-True $r.Waiting "23 Dec 2026 case: 22 Dec missing for some stocks -> wait"
+Assert-Equal 'prices are missing for AMD (22 Dec), NVDA (22 Dec)' $r.Reason "the message names the stocks and the day"
+$many = @{}; foreach ($t in 1..6) { $many["S$t"] = @('2026-12-22') }
+Assert-Equal 'prices are missing for 6 stocks (22 Dec)' (Get-MissingText $many '2026-12-23') "many stocks: a short message"
+$r = Get-Test { param($t, $try) New-Full 100 '2026-12-22' }
+Assert-True $r.Waiting "the last decided day missing for EVERY stock is noticed too"
+$r = Get-Test { param($t, $try) if ($t -eq 'META') { New-Full 100 '2026-12-23' } else { New-Full 100 } }
+Assert-True ($r.Waiting -and $r.Missing.ContainsKey('META') -and $r.Missing.Count -eq 1) "one stock a day behind the others -> wait"
+
+$script:Calls = @()
+$r = Get-Test { param($t, $try) $script:Calls += "$t$try"; if ($t -eq 'AMD' -and $try -lt 3) { New-Full 100 '2026-12-22' } else { New-Full 100 } }
+Assert-True (-not $r.Waiting) "the missing day arrives on the third try -> decide"
+Assert-Equal 'NVDA1 AMD1 META1 AMD2 AMD3' ($script:Calls -join ' ') "only the incomplete stock is asked for again"
+Assert-Equal 7 $r.Series['AMD'].Count "the late day is put in its place"
+Assert-Equal '2026-12-22' (Get-BarId @($r.Series['AMD'][5])) "in date order"
+
+$r = Get-Test { param($t, $try) if ($t -eq 'AMD') { throw "down" } else { New-Full 100 } }
+Assert-True ($r.Waiting -and $r.Missing.ContainsKey('AMD')) "one stock with no answer at all -> wait"
+$r = Get-Test { param($t, $try) throw "down" }
+Assert-True ($r.Waiting -and -not $r.Newest) "no answer for any stock -> wait"
+Assert-Equal 'the price source did not answer' $r.Reason "and say so"
+
+$script:Calls = @()
+$r = Get-Test { param($t, $try) $script:Calls += $t; if ($t -eq 'AMD') { New-Full 100 '2026-12-22' } else { New-Full 100 } } -Last '2026-12-23'
+Assert-True (-not $r.Waiting -and $script:Calls.Count -eq 3) "day already decided: nothing to wait for, no retries"
+Assert-True $r.Missing.ContainsKey('AMD') "but the incomplete stock is still not shown with a wrong RSI"
+$r = Get-Test { param($t, $try) New-Full 100 '2026-12-23' } -Last '2026-12-23'
+Assert-True (-not $r.Waiting) "source a day behind for every stock: the never-go-back rule handles it"
+$r = Get-Test { param($t, $try) New-Full 100 '2026-12-18' }
+Assert-True (-not $r.Waiting) "a day no stock has and we never saw is a holiday: never blocks"
+$r = Get-Test { param($t, $try) New-Full 100 } -Trim { param($b) $b | Select-Object -SkipLast 1 } -Last '2026-12-21'
+Assert-Equal '2026-12-22' $r.Newest "a day still trading is not used"
+$r = Get-Test { param($t, $try) if ($t -eq 'AMD') { New-Bars @{ '2026-12-22' = 5; '2026-12-23' = 6 } } else { New-Full 100 } }
+Assert-True (-not $r.Waiting) "a newly listed stock is not a gap"
+$r = Get-Test { param($t, $try) if ($t -eq 'AMD') { New-Full 100 '2026-12-22' } else { New-Full 100 } } -Interval '5m'
+Assert-True (-not $r.Waiting) "the check is for daily prices only"
+
+$full = @{ Series = @{ NVDA = (New-Full 100 '2026-12-23'); AMD = (New-Full 100 '2026-12-23'); META = (New-Full 100 '2026-12-23') }; Missing = @{}; Repaired = @() }
+Save-OwnCloses -Watch $full -Tickers $W
+$gapAmd = { param($t, $try) if ($t -eq 'AMD') { New-Full 100 '2026-12-22' } else { New-Full 100 } }
+$r = Get-Test $gapAmd
+Assert-True (-not $r.Waiting -and $r.Repaired -contains 'AMD') "a past day we saved ourselves fills the gap"
+Assert-Equal 106 $r.Series['AMD'][5].close "with exactly the saved close"
+$r = Get-Test { param($t, $try) if ($t -eq 'AMD') { New-Full 50 '2026-12-22' } else { New-Full 100 } }
+Assert-True ($r.Waiting) "saved prices that disagree with the source (a stock split) are never mixed in"
+$r = Get-Test { param($t, $try) if ($t -eq 'AMD') { New-Full 100 '2026-12-23' } else { New-Full 100 } }
+Assert-True ($r.Waiting) "the day to decide is never filled in, only waited for"
+$r = Get-Test { param($t, $try) New-Full 100 '2026-12-18' }
+Assert-True (-not $r.Waiting -and $r.Repaired.Count -eq 3) "a day every stock lost is filled if we saved it"
+Save-OwnCloses -Watch (Get-Test $gapAmd) -Tickers $W
+Assert-Equal 6 (Read-OwnCloses)['AMD'].Count "a filled series is not saved again as if it came from the source"
+Assert-Equal 7 (Read-OwnCloses)['NVDA'].Count "a complete one is"
+
+Reset-Harness
+$g = [pscustomobject]@{ bar_id = '2026-12-23'; decided = $true; closed = @('NVDA'); opened = @('AMD') }
+$none = [pscustomobject]@{ bar_id = '2026-12-23'; decided = $true; closed = @(); opened = @() }
+$wait = [pscustomobject]@{ data_wait = [pscustomobject]@{ session = '2026-12-23'; reason = 'x' } }
+$idle = [pscustomobject]@{ data_wait = $null }
+Add-LateDecisionNotice -State $idle -Guard $g
+Assert-Equal 0 @(Read-Outbox).Count "a decision made on time needs no extra message"
+Add-LateDecisionNotice -State $wait -Guard $none
+Assert-True ((@(Read-Outbox)[0].message) -like '*complete now. Result: no trade was needed.') "after waiting, the result is reported even without a trade"
+Reset-Harness
+Add-OutboxEvent -Id 'SUMMARY-SESSION:2026-12-23' -Title s -Message m | Out-Null
+Add-LateDecisionNotice -State $idle -Guard $none
+Assert-Equal 1 @(Read-Outbox).Count "a late run without a trade stays silent"
+Add-LateDecisionNotice -State $idle -Guard $g
+Assert-True ((@(Read-Outbox)[1].message) -like '*sold NVDA, bought AMD at that day*') "a trade made after the summary is never silent"
+Assert-Equal '2026-12-22' (Get-LastDecidedDay -State ([pscustomobject]@{ bar_guard = [pscustomobject]@{ bar_id = '2026-12-22'; decided = $true } })) "last decided day is read from the marker"
+Assert-Equal '' (Get-LastDecidedDay -State ([pscustomobject]@{ bar_guard = $null })) "a new state has none"
+
 Remove-Item $TestRoot -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host "`n------------------------------------------"

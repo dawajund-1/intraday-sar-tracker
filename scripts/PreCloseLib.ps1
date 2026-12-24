@@ -65,6 +65,16 @@ function Get-RiyadhClock {
     return $Utc.ToUniversalTime().AddHours(3).ToString("HH:mm")
 }
 
+function Send-PreCloseDataNotice {
+    # Prices incomplete before the close: no BUY/SELL alert (it could be false),
+    # one honest message instead.
+    param($Cfg, [string]$TodayId, [string]$Reason)
+    Write-Warning "preclose: no alert today - $Reason."
+    Add-OutboxEvent -Id "PRECLOSE-DATA:$TodayId" -Title "No BUY or SELL check today" `
+        -Message "I could not check before the close: $Reason. A signal on incomplete prices could be false, so none was sent. The decision after the close waits for complete prices." | Out-Null
+    if (Publish-DataCommit "Pre-close: prices incomplete $TodayId") { Invoke-OutboxDrain -Cfg $Cfg }
+}
+
 function Invoke-PreClosePreview {
     # Runs the preview end to end. Returns nothing; queues, commits and drains.
     param($Cfg, $State, [datetime]$NowUtc)
@@ -78,9 +88,15 @@ function Invoke-PreClosePreview {
     $closeRiyadh = Get-RiyadhClock -Utc $closeUtc
 
     $rsi = @{}; $px = @{}
+    $watch = Get-WatchlistBars -Tickers @($Cfg.watchlist) -Interval $live.interval -Range $live.range `
+                -LastDecided (Get-LastDecidedDay -State $State)
+    if ($watch.Waiting -and (-not $watch.Newest -or $watch.Newest -eq $todayId)) {
+        Send-PreCloseDataNotice -Cfg $Cfg -TodayId $todayId -Reason $watch.Reason
+        return
+    }
     foreach ($t in $Cfg.watchlist) {
         try {
-            $bars = Get-HourlyBars -Ticker $t -Interval $live.interval -Range $live.range
+            $bars = $watch.Series[$t]
             if (-not $bars -or $bars.Count -lt ([int]$live.rsi_period + 2)) { continue }
             # Today's bar must exist and still be forming. No bar for today means
             # a market holiday: say nothing.
