@@ -355,6 +355,18 @@ Add-OutboxEvent -Id "PRECLOSE:SELL:META:2026-10-13" -Title "SELL signal: META" -
 Assert-True (Test-OutboxHas "PRECLOSE:SELL:META:2026-10-13") "a pre-close alert is remembered, so the post-close run does not push it twice"
 Assert-True (-not (Test-OutboxHas "PRECLOSE:BUY:NVDA:2026-10-13")) "an unpredicted trade is not marked as already sent"
 
+Write-Host "`n=== The decision marker never goes back in time ==="
+$st = [pscustomobject]@{ bar_guard = [pscustomobject]@{ bar_id = "2026-12-23"; decided = $true; exit_done = $false; entry_done = $false; closed = @(); opened = @() } }
+$g = Get-BarGuard -State $st -BarId "2026-12-22"
+Assert-True (Test-BarDecided -Guard $g) "an OLDER bar from a lagging source decides nothing (the 23-24 Dec 2026 fake AMD trades)"
+Assert-Equal "2026-12-23" $g.bar_id "the marker stays on the newest decided day"
+Assert-True (-not (Test-CanExit -Guard $g -Ticker "AMD")) "no exit on an older bar"
+Assert-True (-not (Test-CanEnter -Guard $g -Ticker "AMD")) "no entry on an older bar"
+$g2 = Get-BarGuard -State $st -BarId "2026-12-24"
+Assert-True (-not (Test-BarDecided -Guard $g2)) "a newer bar is still decided normally"
+$g3 = Get-BarGuard -State ([pscustomobject]@{ bar_guard = $null }) -BarId "2026-12-24"
+Assert-True (-not (Test-BarDecided -Guard $g3)) "a brand-new state still works"
+
 Remove-Item $TestRoot -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host "`n------------------------------------------"

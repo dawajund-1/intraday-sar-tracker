@@ -106,6 +106,17 @@ function Get-BarGuard {
     # so the last closed bar is one already acted on and every action is denied.
     param($State, [string]$BarId)
     $g = $State.bar_guard
+    # Never go BACK in time. At night Yahoo can serve a daily series whose newest
+    # bar is the day BEFORE the session already decided. Taking that older bar as
+    # "new" re-decided it and made fake trades at old prices (found 24 Dec 2026:
+    # an AMD sale priced before its purchase, then a re-buy). An older bar is
+    # refused: the marker keeps its place and nothing is decided.
+    if ($g -and $g.bar_id -and $BarId -and ([string]$BarId -lt [string]$g.bar_id)) {
+        Write-Warning "guard: newest bar from the data source ($BarId) is older than the last decided bar ($($g.bar_id)); the source is lagging, so nothing is decided this run."
+        return [pscustomobject]@{ bar_id = $g.bar_id; decided = $true
+                                  exit_done = [bool]$g.exit_done; entry_done = [bool]$g.entry_done
+                                  closed = @($g.closed); opened = @($g.opened) }
+    }
     if (-not $g -or $g.bar_id -ne $BarId) { return (New-BarGuard -BarId $BarId) }
     foreach ($f in 'decided', 'exit_done', 'entry_done', 'closed', 'opened') {
         if ($null -eq $g.$f) {
