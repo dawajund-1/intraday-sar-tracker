@@ -14,8 +14,8 @@ marker went back 21 times. Two of those runs traded:
 | 2026-12-23 01:3x | SELL AMD @ 504.94 | 21 Dec close, from before the 22 Dec purchase |
 | 2026-12-24 01:4x | BUY AMD @ 475.64 | 22 Dec close, bought again two days later |
 
-On the real 23 Dec close AMD's RSI(2) was 33.31, below the sell level of 70, so the position
-bought on 22 Dec was never due to be sold.
+On the real 23 Dec close AMD's RSI(2) was 50.86, below the sell level of 70, so the position
+bought on 22 Dec was never due to be sold. (The on-time run that night logged 33.31; see below.)
 
 ## Correction
 
@@ -27,3 +27,12 @@ bought on 22 Dec was never due to be sold.
 
 `Get-BarGuard` refuses any day older than the last decided one. Six tests cover it, and a replay
 with deliberately old data makes no trade (without the fix it does).
+
+## Second data fault found the same day (not fixed yet)
+
+On 23 Dec at 21:15 UTC the price source had a gap: the 22 Dec close was missing for most stocks.
+`Get-HourlyBars` drops a missing day silently, so RSI was calculated across the gap (AMD 33.31
+instead of 50.86, NVDA 77.95 instead of 68.72, which is on the wrong side of the sell level).
+All closes since 23 Oct were recalculated: this was the only trading day decided with a gap, and
+no trade was affected. A replay on the recalculated values gives the same trades as the ledger
+after these corrections.
