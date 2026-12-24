@@ -30,8 +30,9 @@
     "META": "NONE",
     "AMD": "NONE"
   },
+  "data_wait": null,
   "bar_guard": {
-    "bar_id": "2026-12-23",
+    "bar_id": "2026-12-24",
     "decided": true,
     "exit_done": false,
     "entry_done": false,
