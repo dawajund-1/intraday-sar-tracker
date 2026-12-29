@@ -1026,10 +1026,10 @@
     "id": "SUMMARY-SESSION:2026-12-29",
     "title": "Daily summary - Tue 29 Dec session",
     "message": "PRACTICE ONLY | TRUE VALUE SAR 132.77 (started with 100) | No trades at close | holding AMD, +0.3% since bought | Net P/L $0 | Purified $0 | Closed trades only: SAR 132.4",
-    "status": "pending",
-    "attempts": 0,
+    "status": "sending",
+    "attempts": 1,
     "created_utc": "2026-12-29T21:46:25Z",
-    "claimed_utc": null,
+    "claimed_utc": "2026-12-29T21:46:27Z",
     "sent_utc": null,
     "last_error": null
   }
